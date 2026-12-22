@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10110f">
+  <title>Release Control · CII</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg:#10110f; --surface:#171815; --line:#343530; --text:#f2f3ec;
+      --muted:#b2b5ac; --dim:#979b90; --accent:#c6f432; --bad:#ffad95;
+      --mono:ui-monospace,"Cascadia Mono",Consolas,"Liberation Mono",monospace;
+    }
+    * { box-sizing:border-box }
+    [hidden] { display:none !important }
+    body { margin:0; color:var(--text); background:var(--bg); font:15px/1.5 "Segoe UI",Arial,sans-serif }
+    main,.bar { width:min(1160px,90%); margin:auto }
+    h1,h2,p { margin:0 }
+    button,input { color:inherit; background:none; font:inherit; border:0; padding:0 }
+    button { cursor:pointer }
+    button:disabled { cursor:wait; opacity:.6 }
+    a { color:inherit; text-decoration:none }
+    button:focus-visible,a:focus-visible,input:focus-visible { outline:2px solid var(--accent); outline-offset:4px }
+    .icon { height:17px; width:17px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; flex:none }
+    .inline { display:inline-flex; gap:8px; align-items:center }
+    .overline,th { font:500 11px/1.4 var(--mono); color:var(--muted); letter-spacing:.11em; text-transform:uppercase }
+    header { border-bottom:1px solid var(--line) }
+    .bar,.toolbar { display:flex; align-items:center; justify-content:space-between; gap:16px }
+    .bar { min-height:72px }
+    .brand { display:flex; align-items:center; gap:10px }
+    .brand b { font-size:23px; font-weight:700; line-height:1; letter-spacing:-.04em }
+    .brand .overline { border-left:1px solid #50514d; padding:3px 0 3px 20px; margin-left:10px }
+    .public { font:12px var(--mono); color:var(--muted) }
+    .hero { position:relative; display:flex; flex-direction:column; gap:26px; align-items:flex-start; justify-content:center; min-height:246px; padding:42px 0 }
+    .art { position:absolute; right:0; width:42%; height:100%; top:0; pointer-events:none; z-index:-1 }
+    h1 { font-size:clamp(44px,5.4vw,74px); font-weight:600; letter-spacing:-.065em; line-height:1.06 }
+    h1 span { color:var(--accent) }
+    .actions { display:flex; gap:12px; align-items:center; flex-wrap:wrap }
+    .action,.square,.search { border:1px solid #404139; background:var(--surface); border-radius:7px; height:40px }
+    .action { padding:0 15px; font-size:14px; font-weight:600 }
+    .primary { background:var(--accent); color:#15190a; border-color:var(--accent) }
+    .primary:hover { background:#d6ff54 }
+    .secondary:hover,.square:hover,.search:focus-within { border-color:var(--dim); background:#20221c }
+    .secondary .icon { color:var(--muted) }
+    .toolbar { margin:8px 0 17px }
+    h2 { font-size:21px; font-weight:600; letter-spacing:-.035em }
+    #count { margin-left:3px; color:var(--muted); font:13px var(--mono); border:1px solid #393b33; padding:2px 7px; border-radius:5px; letter-spacing:0 }
+    .search { padding:0 12px; color:var(--dim); background:transparent; min-width:0 }
+    .search input { width:193px; color:var(--text); font-size:14px; min-width:0 }
+    .search input::placeholder { color:var(--dim) }
+    .search input:focus { outline:0 }
+    .search:focus-within { box-shadow:0 0 0 1px var(--accent) }
+    .square { width:40px; justify-content:center; color:var(--muted); flex:none; background:transparent }
+    .frame { border-radius:10px; border:1px solid var(--line); overflow:hidden; background:var(--surface) }
+    table { border-collapse:collapse; width:100%; table-layout:fixed; text-align:left }
+    th { color:#b4b7aa; background:#1e1f1b; padding:14px 12px }
+    th:first-child { width:35% }
+    th:nth-child(2) { width:17% }
+    th:last-child { width:16% }
+    th:first-child,td:first-child { padding-left:25px }
+    th:last-child,td:last-child { padding-right:25px; text-align:right }
+    td { border-top:1px solid var(--line); padding:24px 12px; vertical-align:middle; overflow-wrap:anywhere }
+    tr:hover td { background:#1b1c18 }
+    .identity { display:flex; align-items:center; gap:15px }
+    .type { display:grid; place-items:center; width:46px; height:46px; background:#24271c; border:1px solid #3a402d; border-radius:10px; color:var(--accent); flex:none }
+    .type .icon { width:23px; height:23px; stroke-width:1.55 }
+    .info { min-width:0 }
+    .name { font-size:17px; letter-spacing:-.025em; font-weight:600 }
+    .tool-id { text-align:left; max-width:100%; font:12px/1.5 var(--mono); padding:3px 0; color:var(--dim) }
+    .tool-id span { overflow-wrap:anywhere; min-width:0 }
+    .tool-id .icon { width:13px; height:13px }
+    .tool-id:hover,.download a:hover { color:var(--accent) }
+    .number { display:block; font:500 27px/1.15 var(--mono); letter-spacing:-.06em; color:var(--accent) }
+    .code { display:block; font:12px/1.5 var(--mono); margin-top:4px; color:var(--muted) }
+    .message,.download { font-size:14px; color:var(--muted); line-height:1.55 }
+    .download a { color:var(--text); font-weight:500 }
+    .download .icon { width:15px; height:15px }
+    .unavailable { color:var(--dim); font-size:13px }
+    #state { padding:34px 22px; color:var(--muted); text-align:center; overflow-wrap:anywhere }
+    #warning { margin:0 0 12px; font-size:14px; color:var(--bad); overflow-wrap:anywhere }
+    #state.error { color:var(--bad) }
+    .meta { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin:18px 0 44px; color:var(--dim); font:12px/1.5 var(--mono) }
+    .meta a { overflow-wrap:anywhere }
+    .meta a:hover { color:var(--accent); text-decoration:underline }
+    #toast { position:fixed; bottom:22px; left:50%; transform:translateX(-50%); background:#e9edde; color:#141610; padding:10px 16px; border-radius:6px; font-size:14px; box-shadow:0 6px 28px #0005; width:max-content; max-width:88vw; overflow-wrap:anywhere }
+    #toast:empty { display:none }
+    @media (max-width:1000px) {
+      main,.bar { width:92% }
+      .type { display:none }
+      th:first-child,td:first-child { padding-left:18px }
+      th:last-child,td:last-child { padding-right:18px }
+      th:first-child { width:33% }
+      th:nth-child(2) { width:18% }
+      th:last-child { width:17% }
+      .number { font-size:24px }
+    }
+    @media (max-width:760px) {
+      .bar { min-height:60px }
+      .hero { min-height:0; padding:36px 0; gap:21px }
+      .art { width:34% }
+      .search input { width:135px }
+      table,tbody,tr,td { display:block }
+      thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+      tbody tr { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; padding:20px; gap:15px 12px }
+      tbody tr+tr { border-top:1px solid var(--line) }
+      tbody td,tbody td:first-child,tbody td:last-child { padding:0; border:0 }
+      tr:hover td { background:none }
+      .type { display:grid }
+      .version { text-align:right; max-width:30vw }
+      .message,.download { grid-column:1/-1 }
+      .download:last-child { text-align:left }
+      .download:has(.unavailable) { display:none }
+      .message:empty { display:none }
+      .download a { color:var(--accent) }
+    }
+    @media (max-width:580px) {
+      main,.bar { width:90% }
+      .art,.type { display:none }
+      .brand .overline { margin-left:2px; padding-left:12px; font-size:10px }
+      .public { font-size:11px; gap:5px }
+      h1 { font-size:clamp(36px,10.6vw,52px) }
+      .action { padding:0 12px; font-size:13px }
+      .toolbar { flex-wrap:wrap; margin-top:0; gap:12px }
+      .filters { flex:1; min-width:165px; justify-content:flex-end }
+      .search { flex:1; max-width:200px; padding:0 9px }
+      .search input { width:100% }
+      .name { font-size:16px }
+      .tool-id { font-size:11px; gap:5px }
+      .number { font-size:22px }
+      tbody tr { padding:18px 15px }
+      .message { font-size:13px }
+      .meta { font-size:11px }
+    }
+    @media (max-width:370px) {
+      .public span { display:none }
+      .action { padding:0 9px }
+      .actions { gap:8px }
+      .filters { min-width:100% }
+      .search { max-width:none }
+      tbody tr { padding:16px 12px; gap:10px }
+      .number { font-size:20px }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></symbol>
+    <symbol id="box" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/></symbol>
+    <symbol id="desktop" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-5 0h10"/></symbol>
+    <symbol id="phone" viewBox="0 0 24 24"><rect x="5.5" y="2" width="13" height="20" rx="2.5"/><path d="M10.5 18.5h3"/></symbol>
+    <symbol id="link" viewBox="0 0 24 24"><path d="M7 17 18 6M7 6h11v11"/></symbol>
+  </svg>
+  <header>
+    <div class="bar">
+      <div class="brand">
+        <svg width="32" height="28" viewBox="0 0 32 28" fill="var(--accent)" aria-hidden="true"><path d="M0 8 16 0l16 8-16 8zM0 13l4-2 12 6 12-6 4 2-16 8zM0 18l4-2 12 6 12-6 4 2-16 8z"/></svg>
+        <b>CII</b><span class="overline">Release registry</span>
+      </div>
+      <div class="inline public">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M3 12h18"/></svg>
+        <span>Public</span>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="hero">
+      <h1>Release <span>Control</span></h1>
+      <div class="actions">
+        <button type="button" id="copy-url" class="inline action primary"><svg class="icon" aria-hidden="true"><use href="#copy"/></svg>Copy JSON URL</button>
+        <a id="manifest" href="./version.json" class="inline action secondary" target="_blank" rel="noopener">View JSON<svg class="icon" aria-hidden="true"><use href="#link"/></svg></a>
+      </div>
+      <svg class="art" viewBox="0 0 460 250" fill="none" aria-hidden="true">
+        <defs>
+          <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".85" fill="#90977a"/></pattern>
+          <radialGradient id="fade"><stop offset="0" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+          <mask id="vignette"><rect width="460" height="250" fill="url(#fade)"/></mask>
+          <pattern id="mesh" width="28" height="14" patternUnits="userSpaceOnUse"><path d="m0 0 28 14m0-14L0 14" stroke="#c6f432" stroke-width=".65" opacity=".52"/></pattern>
+          <path id="plate" d="M0 0 112-56 224 0 112 56Z"/>
+        </defs>
+        <g mask="url(#vignette)">
+          <rect width="460" height="250" fill="url(#dots)" opacity=".65"/>
+          <path d="M-20 236 462-5M-6 4l470 235M-6 80l388 194M50 270 466 62M235 0v250" stroke="#778357" stroke-width=".85"/>
+        </g>
+        <g transform="translate(123 91)" stroke-linejoin="round">
+          <path d="M0 0v68M112-56v68M224 0v68M112 56v68" stroke="#869559" stroke-dasharray="3 4"/>
+          <use href="#plate" y="68" fill="#161b10" fill-opacity=".8" stroke="#748449"/>
+          <use href="#plate" y="34" fill="#242d12" fill-opacity=".85" stroke="#9dbd45"/>
+          <use href="#plate" fill="#293516"/>
+          <use href="#plate" fill="url(#mesh)" stroke="#c6f432" stroke-width="1.6"/>
+          <path d="m70 0 42-21 42 21-42 21Z" fill="#c6f432"/>
+          <path d="m84 0 28-14 28 14-28 14Z" fill="#202713"/>
+          <path d="m98 0 14-7 14 7-14 7Z" fill="#c6f432"/>
+          <path d="M0 0v68M224 0v68M112 56v68" stroke="#accc53" stroke-dasharray="3 4"/>
+          <path d="M-48 31h12m-6-6v12m285 34h12m-6-6v12M180-40h12m-6-6v12" stroke="#859953"/>
+          <g fill="#d3fc52"><circle r="3"/><circle cx="112" cy="-56" r="3"/><circle cx="224" r="3"/><circle cx="112" cy="56" r="3"/></g>
+        </g>
+      </svg>
+    </div>
+    <section aria-labelledby="tools-title">
+      <div class="toolbar">
+        <h2 id="tools-title" class="inline">Tools <span id="count" aria-live="polite">…</span></h2>
+        <div class="filters inline">
+          <label class="inline search">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+            <input id="search" type="search" placeholder="Search tools" aria-label="Search by name or tool ID" autocomplete="off">
+          </label>
+          <button id="refresh" type="button" class="inline square" title="Reload versions" aria-label="Reload versions">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v6h-6M4 19v-6h6M19.6 10a8 8 0 0 0-14-3.2m-1.2 7.2a8 8 0 0 0 14 3.2"/></svg>
+          </button>
+        </div>
+      </div>
+      <p id="warning" role="alert" hidden></p>
+      <div class="frame">
+        <table id="table" aria-labelledby="tools-title" hidden>
+          <thead><tr><th scope="col">Tool</th><th scope="col">Latest version</th><th scope="col">Update message</th><th scope="col">Download</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <p id="state" role="status">Loading versions…</p>
+      </div>
+      <div class="meta">
+        <a id="address" href="./version.json" target="_blank" rel="noopener">version.json</a>
+        <span id="schema"></span>
+      </div>
+    </section>
+    <div id="toast" role="status"></div>
+  </main>
+  <template id="row">
+    <tr>
+      <td>
+        <div class="identity">
+          <span class="type"><svg class="icon" aria-hidden="true"><use href="#box"/></svg></span>
+          <div class="info">
+            <div class="name"></div>
+            <button type="button" class="tool-id inline" title="Copy tool ID"><span></span><svg class="icon" aria-hidden="true"><use href="#copy"/></svg></button>
+          </div>
+        </div>
+      </td>
+      <td class="version"><span class="number"></span><span class="code" hidden></span></td>
+      <td class="message"></td>
+      <td class="download"><span class="unavailable">No link</span><a class="inline" hidden>Download <svg class="icon" aria-hidden="true"><use href="#link"/></svg></a></td>
+    </tr>
+  </template>
+  <script>
+    'use strict';
+    const get = id => document.getElementById(id);
+    const endpoint = get('manifest').href;
+    const local = location.protocol === 'file:';
+    let releases = [];
+    let timer;
+
+    function notify(message) {
+      clearTimeout(timer);
+      get('toast').textContent = message;
+      timer = setTimeout(() => { get('toast').textContent = ''; }, 2200);
+    }
+
+    async function copy(value, label) {
+      try {
+        await navigator.clipboard.writeText(value);
+        notify(label + ' copied');
+      } catch {
+        window.prompt('Copy ' + label, value);
+      }
+    }
+
+    function valid([id, tool]) {
+      return id.trim() && tool && typeof tool.name === 'string' && tool.name.trim() &&
+        typeof tool.latest_version === 'string' && tool.latest_version.trim() &&
+        (tool.version_code === undefined || (Number.isSafeInteger(tool.version_code) && tool.version_code > 0)) &&
+        (tool.message === undefined || typeof tool.message === 'string') &&
+        (tool.download_url === undefined || typeof tool.download_url === 'string');
+    }
+
+    function makeRow([id, tool]) {
+      const row = get('row').content.cloneNode(true);
+      const q = selector => row.querySelector(selector);
+      const symbol = tool.version_code !== undefined ? 'phone' : /\bdesktop\b/i.test(tool.name) ? 'desktop' : 'box';
+      q('.type use').setAttribute('href', '#' + symbol);
+      q('.name').textContent = tool.name;
+      q('.tool-id span').textContent = id;
+      q('.tool-id').setAttribute('aria-label', 'Copy tool ID ' + id);
+      q('.tool-id').addEventListener('click', () => copy(id, 'Tool ID'));
+      q('.number').textContent = tool.latest_version;
+      if (tool.version_code !== undefined) {
+        q('.code').textContent = 'Code ' + tool.version_code;
+        q('.code').hidden = false;
+      }
+      q('.message').textContent = tool.message || '';
+      if (tool.download_url) {
+        const link = q('.download a');
+        try {
+          const url = new URL(tool.download_url);
+          if (url.protocol === 'https:' && !url.username && !url.password) {
+            link.href = url.href;
+            link.setAttribute('aria-label', 'Download ' + tool.name);
+            link.hidden = false;
+            q('.unavailable').remove();
+          }
+        } catch { /* Leave invalid links inactive. */ }
+        if (link.hidden) q('.unavailable').textContent = 'Invalid URL';
+      }
+      return row;
+    }
+
+    function display() {
+      const query = get('search').value.trim().toLowerCase();
+      const matches = releases.filter(([id, tool]) => (tool.name + ' ' + id).toLowerCase().includes(query));
+      const fragment = document.createDocumentFragment();
+      for (const entry of matches) fragment.append(makeRow(entry));
+      get('rows').replaceChildren(fragment);
+      get('table').hidden = !matches.length;
+      get('count').textContent = query ? matches.length + '/' + releases.length : releases.length;
+      get('state').hidden = matches.length > 0;
+      get('state').className = '';
+      get('state').textContent = releases.length ? 'No tools match your search.' : 'No tools to display.';
+    }
+
+    async function load() {
+      get('refresh').disabled = true;
+      get('search').disabled = true;
+      get('warning').hidden = true;
+      const abort = new AbortController();
+      const timeout = setTimeout(() => abort.abort(), 10000);
+      try {
+        if (local) throw new Error('Open the dashboard through GitHub Pages or a local HTTP server.');
+        const response = await fetch(endpoint, {cache:'no-store', signal:abort.signal});
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const data = await response.json();
+        if (data?.schema !== 1 || !data.tools || typeof data.tools !== 'object' || Array.isArray(data.tools)) {
+          throw new Error('Expected schema 1 and a tools object.');
+        }
+        const entries = Object.entries(data.tools);
+        releases = entries.filter(valid);
+        const invalid = entries.filter(item => !valid(item)).map(([id]) => id || '(blank ID)');
+        if (invalid.length) {
+          get('warning').textContent = 'Check these entries in version.json: ' + invalid.join(', ');
+          get('warning').hidden = false;
+        }
+        get('schema').textContent = 'Schema ' + data.schema;
+        get('search').disabled = false;
+        display();
+      } catch (error) {
+        releases = [];
+        get('rows').replaceChildren();
+        get('table').hidden = true;
+        get('schema').textContent = '';
+        get('count').textContent = '—';
+        const reason = error.name === 'AbortError' ? 'Request timed out.' :
+          error instanceof SyntaxError ? 'Invalid JSON syntax.' : error.message;
+        get('state').className = 'error';
+        get('state').textContent = 'Could not load version.json. ' + reason;
+        get('state').hidden = false;
+      } finally {
+        clearTimeout(timeout);
+        get('refresh').disabled = false;
+      }
+    }
+
+    if (local) get('copy-url').disabled = true;
+    else get('address').textContent = endpoint;
+    get('copy-url').addEventListener('click', () => copy(endpoint, 'JSON URL'));
+    get('search').addEventListener('input', display);
+    get('refresh').addEventListener('click', load);
+    load();
+  </script>
+</body>
+</html>
