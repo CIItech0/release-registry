@@ -3,7 +3,7 @@
   "tools": {
     "cii-ops-sm1": {
       "name": "CII-OPS-SM1",
-      "latest_version": "3.4.5",
+      "latest_version": "3.5.2",
       "download_url": "",
       "message": "Please install the latest approved version before continuing."
     },
